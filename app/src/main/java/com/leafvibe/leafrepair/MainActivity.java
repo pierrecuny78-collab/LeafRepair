@@ -7,6 +7,13 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
+import android.os.StatFs;
+import android.app.ActivityManager;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
+import java.net.URLEncoder;
 import android.view.*;
 import android.widget.*;
 import org.json.*;
@@ -49,6 +56,8 @@ public class MainActivity extends Activity {
             case "Entretien": maintenance();break;
             case "Bibliothèque": library();break;
             case "Outils": tools();break;
+            case "Tests appareil": deviceTests();break;
+            case "Codes défaut": codeLookup();break;
             default: home();
         }
         LinearLayout nav=new LinearLayout(this);nav.setBackgroundColor(white);
@@ -58,6 +67,8 @@ public class MainActivity extends Activity {
     }
     String navLabel(String s){switch(s){case "Appareils":return "▣ Appareils";case "Interventions":return "🛠 Suivi";case "Diagnostic":return "⌕ Diagnostic";case "Outils":return "⚙ Outils";default:return "⌂ Accueil";}}
     void home(){
+        card("Tests de mon téléphone","Batterie, stockage, RAM, réseau, capteurs et test tactile.","Lancer",()->open("Tests appareil"));
+        card("Recherche de codes défaut","Décodeur OBD-II de base et recherche technique.","Rechercher",()->open("Codes défaut"));
         card("Diagnostic guidé","Identifier les vérifications utiles à partir d'un symptôme ou d'un code erreur.","Démarrer",()->open("Diagnostic"));
         card("Mon parc d'appareils",count("devices")+" équipement(s) enregistré(s). Modèles, numéros et notes.","Gérer",()->open("Appareils"));
         card("Carnet d'interventions",count("history")+" intervention(s) conservée(s), avec date et coût.","Consulter",()->open("Interventions"));
@@ -118,7 +129,71 @@ public class MainActivity extends Activity {
         EditText item=field("Appareil / équipement");EditText task=field("Entretien à effectuer");EditText date=field("Échéance (JJ/MM/AAAA)");
         button("Ajouter un rappel",()->{if(item.length()==0||task.length()==0)return;saveLine("maintenance",date.getText()+" — "+item.getText()+" : "+task.getText());open("Entretien");});
     }
+
+    void deviceTests(){
+        section("CONTRÔLES ANDROID DISPONIBLES");
+        try {
+            Intent battery=getApplicationContext().registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if(battery!=null){
+                int level=battery.getIntExtra("level",-1), scale=battery.getIntExtra("scale",100);
+                int pct=(level>=0&&scale>0)?level*100/scale:-1;
+                int temp=battery.getIntExtra("temperature",-1), voltage=battery.getIntExtra("voltage",-1);
+                int status=battery.getIntExtra("status",-1);
+                card("Batterie","Niveau : "+(pct>=0?pct+" %":"indisponible")+" • Température : "+(temp>=0?(temp/10.0)+" °C":"indisponible")+" • Tension : "+(voltage>=0?(voltage/1000.0)+" V":"indisponible")+" • "+(status==5?"Pleine":status==2?"En charge":"Non signalée en charge"),null,null);
+            }
+            StatFs fs=new StatFs(android.os.Environment.getDataDirectory().getPath());
+            long total=fs.getTotalBytes()/1048576L, free=fs.getAvailableBytes()/1048576L;
+            card("Stockage interne","Libre : "+free+" Mo / "+total+" Mo ("+(total>0?free*100/total:0)+" % libre).",null,null);
+            ActivityManager am=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
+            ActivityManager.MemoryInfo mi=new ActivityManager.MemoryInfo(); am.getMemoryInfo(mi);
+            card("Mémoire vive","Disponible : "+mi.availMem/1048576L+" Mo • Seuil bas : "+mi.threshold/1048576L+" Mo • Alerte mémoire : "+(mi.lowMemory?"oui":"non"),null,null);
+            SensorManager sm=(SensorManager)getSystemService(SENSOR_SERVICE);
+            List<Sensor> sensors=sm.getSensorList(Sensor.TYPE_ALL);
+            StringBuilder sb=new StringBuilder(); for(Sensor x:sensors){if(sb.length()>0)sb.append(", ");sb.append(x.getName());}
+            card("Capteurs détectés",sensors.size()+" capteur(s) exposé(s) par Android : "+sb,null,null);
+            ConnectivityManager cm=(ConnectivityManager)getSystemService(CONNECTIVITY_SERVICE);
+            NetworkInfo ni=cm!=null?cm.getActiveNetworkInfo():null;
+            card("Réseau",ni!=null&&ni.isConnected()?ni.getTypeName()+" connecté":"Aucune connexion active détectée",null,null);
+        } catch(Exception e){card("Mesures système","Certaines mesures ne sont pas accessibles : "+e.getMessage(),null,null);}
+        section("TEST DE L'ÉCRAN TACTILE");
+        TextView pad=text("Touchez et faites glisser votre doigt ici",15,ink,true);
+        pad.setGravity(17);pad.setPadding(12,35,12,35);pad.setBackground(shape(0xffdce7ed,18));
+        LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,210);pp.bottomMargin=12;body.addView(pad,pp);
+        final int[] n={0};
+        pad.setOnTouchListener((v,event)->{if(event.getAction()==android.view.MotionEvent.ACTION_DOWN||event.getAction()==android.view.MotionEvent.ACTION_MOVE){n[0]++;pad.setText("Écran tactile réactif\nMouvements : "+n[0]+"\nX : "+(int)event.getX()+" • Y : "+(int)event.getY());return true;}return event.getAction()==android.view.MotionEvent.ACTION_UP;});
+        card("Limite","Ces lectures utilisent les données fournies par Android. Elles ne certifient pas l'état réel de la batterie ou des capteurs et ne remplacent pas Samsung Members.",null,null);
+        button("Ouvrir les diagnostics Samsung",()->{Intent i=getPackageManager().getLaunchIntentForPackage("com.samsung.android.voc");if(i!=null)startActivity(i);else openUrl("https://www.samsung.com/fr/support/mobile-devices/check-device-status-and-run-diagnostics-samsung-galaxy/");});
+    }
+    void codeLookup(){
+        section("DÉCODEUR DE CODES OBD-II");
+        EditText code=field("Exemple : P0301, P0420, P0171…");
+        button("Analyser le code",()->{String c=code.getText().toString().trim().toUpperCase(Locale.ROOT);if(c.isEmpty()){toast("Saisissez un code.");return;}card("Résultat : "+c,obdDescription(c),null,null);button("Rechercher ce code en ligne",()->openUrl("https://www.google.com/search?q="+urlEncode(c+" OBD-II diagnostic causes tests")));});
+        card("Important","Un code défaut ne désigne pas automatiquement une pièce à remplacer. Relever les autres codes et les données figées avant tout effacement.",null,null);
+        card("Connexion OBD-II","La lecture directe avec un adaptateur Bluetooth n'est pas encore intégrée. Cette version ne prétend donc pas communiquer avec le véhicule.",null,null);
+    }
+    String obdDescription(String c){
+        switch(c){
+            case "P0100":return "Débitmètre d'air (MAF), anomalie de circuit. Vérifier connecteur, faisceau et alimentation avant remplacement.";
+            case "P0115":return "Capteur de température du liquide de refroidissement : contrôler connectique, câblage et cohérence à froid.";
+            case "P0171":return "Mélange trop pauvre, banc 1. Causes possibles : prise d'air, fuite admission, pression carburant ou mesure MAF.";
+            case "P0172":return "Mélange trop riche, banc 1. Examiner mesures MAF, pression carburant, injecteurs et sonde lambda.";
+            case "P0300":return "Ratés d'allumage aléatoires ou multiples. Vérifier allumage, alimentation carburant et compression.";
+            case "P0301":return "Raté d'allumage cylindre 1. Contrôler bougie, bobine, injecteur et compression selon la documentation moteur.";
+            case "P0420":return "Efficacité catalyseur sous le seuil, banc 1. Vérifier fuites d'échappement, ratés et sondes lambda avant conclusion.";
+            case "P0442":return "Petite fuite du système EVAP. Contrôler bouchon et conduites selon la procédure constructeur.";
+            case "P0500":return "Signal de vitesse véhicule : contrôler capteur, connecteur, faisceau et données ABS/boîte.";
+            case "P0700":return "Défaut signalé par le calculateur de transmission. Lire les codes spécifiques du module de boîte.";
+            default:return "Code absent du mini-référentiel. Rechercher le code exact avec marque, modèle, année et motorisation : les définitions constructeur peuvent différer.";
+        }
+    }
+    String urlEncode(String s){try{return URLEncoder.encode(s,"UTF-8");}catch(Exception e){return s;}}
+    void openUrl(String url){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));}catch(Exception e){toast("Aucun navigateur disponible.");}}
+
     void library(){
+        card("Guides de réparation iFixit","Procédures illustrées par type d'appareil : téléphones, ordinateurs, électronique, véhicules, électroménager et maison.","Consulter",()->openUrl("https://www.ifixit.com/Guide/"));
+        card("Dépannage électroménager Repair Clinic","Recherche par type d'appareil, référence de modèle et symptôme.","Consulter",()->openUrl("https://www.repairclinic.com/RepairHelp"));
+        card("Diagnostics Galaxy Samsung","Procédures officielles pour lancer des tests matériels sur les appareils Galaxy.","Consulter",()->openUrl("https://www.samsung.com/fr/support/mobile-devices/check-device-status-and-run-diagnostics-samsung-galaxy/"));
+        card("Vérifications après réparation","Contrôle des connecteurs, de la compatibilité des pièces et du remontage.","Consulter",()->openUrl("https://www.ifixit.com/Wiki/Troubleshooting_Problems_After_a_Repair"));
         card("Fiche sécurité — batteries","Ne pas percer, plier, chauffer ou comprimer une batterie. Une batterie gonflée ou endommagée doit être isolée sans la manipuler inutilement et confiée à une filière adaptée.",null,null);
         card("Fiche sécurité — électricité","Débrancher avant intervention. Vérifier l'absence de tension avec un appareil adapté et maîtrisé. Les alimentations et condensateurs peuvent conserver une charge dangereuse.",null,null);
         card("Fiche sécurité — automobile","Ne jamais travailler sous un véhicule soutenu uniquement par un cric. Airbags, carburant, haute tension hybride/électrique et freins nécessitent des compétences spécifiques.",null,null);
@@ -127,6 +202,8 @@ public class MainActivity extends Activity {
     }
     void showLines(String key,String empty,String label){String value=get(key);if(value.isEmpty())card(empty,"Vos données restent stockées sur cet appareil.",null,null);else{String[] lines=value.split("\n");for(int i=lines.length-1;i>=0;i--)if(!lines[i].trim().isEmpty())card(lines[i],label+" • Donnée locale",null,null);}}
     void tools(){
+        card("Tests de mon téléphone","Batterie, stockage, RAM, réseau, capteurs et écran tactile.","Ouvrir",()->open("Tests appareil"));
+        card("Recherche de codes défaut","Décodeur OBD-II et recherche externe.","Ouvrir",()->open("Codes défaut"));
         card("Sauvegarder mes données","Créer un fichier JSON contenant appareils, interventions, inventaire, rappels et notes.","Exporter",()->exportData());
         card("À propos","LeafRepair 0.2.0 • Atelier personnel hors ligne. Les informations restent enregistrées localement dans l'application.",null,null);
         card("Limites actuelles","Pas de lecture directe des capteurs, pas de diagnostic IA certifié, pas de connexion OBD-II ni de base exhaustive de notices. Les résultats sont des pistes de vérification.",null,null);
