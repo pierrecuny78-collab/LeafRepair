@@ -215,6 +215,70 @@ public final class Logic {
      "Ciseau, couteau ou lame qui écrase au lieu de couper.",
      "1. Respecter l'angle d'origine du biseau, gestes réguliers.\n2. Pierre lubrifiée, pression légère, alterner les faces selon l'outil.\n3. Tester sur papier ou bois tendre, pas sur le doigt.\n4. Protéger le fil après affûtage (gaine, rangement).",
      "Gants anti-coupure pour les lames longues, geste loin du corps."},
+    {"Téléphone","Micro ou haut-parleur étouffé","Facile","15 min","Lampe, brosse souple sèche, autre casque",
+     "On vous entend mal, voix lointaine, haut-parleur faible ou grésillant.",
+     "1. Retirer coque et film qui peuvent boucher les grilles.\n2. Brosser doucement les grilles à sec, jamais d'aiguille dans les trous.\n3. Tester un enregistrement vocal, puis un appel avec et sans casque : localiser micro ou haut-parleur.\n4. Vérifier le volume d'appel et désactiver le mode Ne pas déranger.\n5. Redémarrer, puis tester après séchage si le téléphone a pris l'humidité.",
+     "Aucun liquide ni objet pointu dans les grilles : membrane fragile."},
+    {"Téléphone","Boutons Power / Volume défaillants","Moyen","15 min","Chiffon sec, air sec",
+     "Bouton dur, qui ne clique plus, volume qui change tout seul.",
+     "1. Retirer la coque : elle appuie souvent sur un bouton.\n2. Nettoyer le pourtour à sec, souffler la poussière.\n3. Tester chaque bouton dans les réglages et dans l'appareil photo.\n4. Activer les gestes/assistant tactile d'accessibilité en attendant.\n5. Bouton enfoncé ou absent : atelier, ne pas forcer avec un outil métallique.",
+     "Ne pas démonter un téléphone scellé sans équipement : batterie collée."},
+    {"Informatique","Clavier ou souris sans fil capricieux","Facile","15 min","Piles neuves, autre port USB",
+     "Lettres manquantes, curseur saccadé, déconnexions.",
+     "1. Piles neuves ou recharge complète.\n2. Rapprocher le récepteur USB (rallonge si la tour est sous le bureau).\n3. Changer de port USB, éviter les ports USB 3 collés au récepteur.\n4. Tester sur un autre ordinateur : périphérique ou PC ?\n5. Réappairer Bluetooth en oubliant l'ancien appairage.",
+     "Retirer les piles qui ont coulé avec des gants, nettoyer les contacts à sec."},
+    {"Informatique","Disque externe ou clé USB non reconnu","Moyen","25 min","Autre câble, autre port, autre PC si possible",
+     "Aucune lettre de lecteur, bruit de cliquetis, demande de formatage.",
+     "1. Ne pas accepter le formatage proposé.\n2. Autre câble court, autre port, sans hub.\n3. Gestion des disques : le support apparaît-il, avec quelle capacité ?\n4. Tester sur un autre ordinateur.\n5. Cliquetis répétés ou disque invisible partout : récupération professionnelle si données vitales, sinon sauvegarde à reconstruire.",
+     "Chaque tentative d'écriture peut aggraver un disque mourant : copier d'abord, réparer ensuite."},
+    {"Électronique","Éclairage LED qui clignote","Moyen","20 min","Ampoule LED compatible, variateur compatible",
+     "Scintillement, clignotement à l'arrêt, bourdonnement.",
+     "1. Tester l'ampoule sur une autre douille sans variateur.\n2. Variateur ancien + LED : incompatibilité fréquente, remplacer par un modèle LED prévu.\n3. Vérifier serrage de l'ampoule, hors tension.\n4. Clignotement faible éteint : voyant du interrupteur ou câblage, électricien si doute.",
+     "Couper le disjoncteur avant tout travail sur douille ou interrupteur."},
+    {"Électronique","Piles qui ont coulé : nettoyer les contacts","Facile","20 min","Gants, coton-tige, vinaigre blanc, chiffon",
+     "Poudre blanche/verte, appareil muet malgré des piles neuves.",
+     "1. Gants, retirer les piles coulées, les porter en collecte.\n2. Coton-tige à peine imbibé de vinaigre blanc sur les contacts uniquement.\n3. Sécher complètement, gratter très doucement l'oxydation restante.\n4. Piles neuves de même type, tester.\n5. À l'avenir retirer les piles des appareils rangés longtemps.",
+     "Ne pas mélanger anciennes et nouvelles piles, ni types différents."},
+    {"Automobile","Climatisation qui refroidit mal","Moyen","20 min","Thermomètre",
+     "Air tiède, froid seulement en roulant, mauvaises odeurs.",
+     "1. Tester à fond, recyclage activé, moteur chaud, quelques minutes.\n2. Filtre habitacle encrassé : le contrôler, il étouffe le débit.\n3. Écouter le compresseur s'enclencher (clic + léger changement de régime).\n4. Odeurs : traitement antibactérien du circuit selon produit adapté.\n5. Recharge de gaz = professionnel équipé, fuite à chercher avant recharge.",
+     "Le gaz de climatisation ne se manipule pas sans habilitation ni récupération."},
+    {"Automobile","Bruit ou vibration au freinage","Difficile","15 min","Lampe (inspection visuelle seulement)",
+     "Grincement, crissement métallique, pédale qui vibre, voiture qui tire.",
+     "1. Crissement métallique = témoin d'usure possible : contrôler sans tarder.\n2. Regarder l'épaisseur des plaquettes à travers la jante si visible.\n3. Vibration dans la pédale/volant : disques voilés ou dépôts, contrôle atelier.\n4. Pédale molle ou niveau de liquide bas : ne pas rouler, garage/dépannage.\n5. Après changement de plaquettes, rodage doux selon préconisation.",
+     "Freinage = sécurité : au moindre doute, professionnel avant de rouler."},
+    {"Électroménager","Lave-vaisselle : vaisselle sale ou voilée","Facile","30 min","Sel régénérant, liquide de rinçage, vinaigre",
+     "Dépôts, grains de sable, verres voilés, eau stagnante.",
+     "1. Bras de lavage : trous bouchés ? Les déclipser et rincer.\n2. Filtre du fond nettoyé, niveau de sel et de rinçage vérifiés.\n3. Ne pas pré-rincer à l'excès : le détergent a besoin de salissures.\n4. Cycle chaud à vide avec produit d'entretien ou vinaigre dans un bol.\n5. Vaisselle voilée durable : dureté d'eau et réglage adoucisseur.",
+     "Ne jamais mettre de liquide vaisselle main : mousse et débordement."},
+    {"Électroménager","Sèche-linge qui ne sèche plus","Moyen","30 min","Brosse, aspirateur",
+     "Linge humide après cycle long, chaleur faible, arrêts.",
+     "1. Filtre à peluches nettoyé à chaque cycle, conduit d'évacuation libre.\n2. Condenseur (modèle condensation) rincé selon manuel.\n3. Ne pas surcharger, essorage du lave-linge suffisant.\n4. Capteur d'humidité dans le tambour : l'essuyer (résidus d'adoucissant).\n5. Aucune chaleur du tout : résistance/thermostat, professionnel.",
+     "Peluches accumulées = risque d'incendie : nettoyage régulier obligatoire."},
+    {"Maison","Refaire un joint silicone (salle de bain)","Moyen","1 h + séchage","Cutter, pistolet, silicone sanitaire, ruban de masquage",
+     "Joint noirci, moisi, décollé, infiltrations au bord de la baignoire/douche.",
+     "1. Retirer l'ancien joint au cutter, sans rayer l'émail.\n2. Nettoyer, dégraisser, sécher complètement.\n3. Ruban de masquage des deux côtés, cordon régulier sans s'arrêter.\n4. Lisser au doigt mouillé à l'eau savonneuse ou à la spatule, retirer le ruban aussitôt.\n5. Laisser polymériser le temps indiqué avant de mouiller.",
+     "Ventiler pendant l'application ; silicone sanitaire uniquement en pièce humide."},
+    {"Maison","Condensation et courants d'air aux fenêtres","Facile","30 min","Joint mousse, chiffon, hygromètre si possible",
+     "Buée le matin, moisissures aux angles, air froid près des ouvrants.",
+     "1. Aérer 5-10 min matin et soir, fenêtres grandes ouvertes.\n2. Vérifier que les entrées d'air des fenêtres ne sont pas bouchées.\n3. Remplacer les joints d'ouvrant écrasés, régler les gonds si jeu.\n4. Humidité idéale 40-60 % ; séchage du linge et douches = pics à évacuer.\n5. Moisissure étendue : traiter la cause, pas seulement peindre.",
+     "Ne jamais boucher les ventilations d'une pièce avec appareil à gaz."},
+    {"Audio & vidéo","HDMI : pas de signal","Facile","15 min","Autre câble HDMI court",
+     "Écran noir, « aucun signal », image qui décroche.",
+     "1. Bonne entrée HDMI sélectionnée sur la TV.\n2. Câble court de qualité, bien enfoncé des deux côtés.\n3. Tester un autre port HDMI, puis une autre source.\n4. Éteindre TV et source, débrancher 1 min, rallumer la TV d'abord.\n5. 4K/HDR : câble certifié et port compatible requis, sinon baisser la résolution de la source.",
+     "Brancher/débrancher appareils éteints quand c'est possible."},
+    {"Audio & vidéo","Micro qui grésille en enregistrement","Facile","20 min","Autre câble, casque de contrôle",
+     "Craquements, souffle fort, niveau qui sature.",
+     "1. Baisser le gain : la saturation ressemble à un grésillement.\n2. Bouger le câble doucement : craquement = câble/connecteur.\n3. Éloigner micro des alimentations et écrans (parasites).\n4. Tester sur une autre entrée/appareil.\n5. Bonnette anti-vent dehors, distance régulière à la bouche.",
+     "Alimentation fantôme 48 V uniquement pour les micros qui la demandent."},
+    {"Outillage","Choisir le bon foret selon le matériau","Facile","10 min","Forets bois/métal/béton identifiés",
+     "Foret qui patine, chauffe, casse, trou éclaté.",
+     "1. Bois : foret hélicoïdal bois, vitesse élevée, sans percussion.\n2. Métal : foret HSS, vitesse modérée, lubrification légère, pointeau avant.\n3. Béton/brique : foret carbure + percussion ; carrelage : foret spécial, sans percussion au départ.\n4. Diamètre de cheville = diamètre de foret indiqué sur la cheville.\n5. Foret émoussé : il chauffe et dévie, le remplacer ou l'affûter.",
+     "Lunettes de protection, pièce serrée, jamais tenue à la main pour le métal."},
+    {"Outillage","Batteries d'outils : stockage et durée de vie","Facile","10 min","Chargeur d'origine",
+     "Autonomie en baisse, batterie qui se décharge rangée, gonflement.",
+     "1. Stocker à température ambiante, ni gel ni plein soleil.\n2. Rangement long : charge partielle (environ moitié), recharge tous les quelques mois.\n3. Ne pas laisser sur le chargeur des semaines sauf chargeur prévu pour.\n4. Contacts propres et secs.\n5. Gonflement, chaleur ou odeur : isoler, filière de collecte, ne plus charger.",
+     "Jamais de batterie lithium endommagée dans les ordures ménagères."},
     };
 
     public static List<String[]> searchGuides(String query, String area) {
@@ -268,6 +332,26 @@ public final class Logic {
         OBD.put("C0040","Capteur de vitesse roue avant droite (ABS) : capteur, cible, faisceau.");
         OBD.put("B0028","Airbag latéral passager, circuit (constructeur) : ne pas intervenir, professionnel.");
         OBD.put("B1000","Défaut interne module (constructeur) : diagnostic atelier nécessaire.");
+        OBD.put("P0016","Corrélation vilebrequin/arbre à cames : calage distribution, chaîne détendue, capteurs.");
+        OBD.put("P0087","Pression de rampe carburant trop basse : filtre, pompe, régulateur, fuites.");
+        OBD.put("P0102","MAF signal trop bas : alimentation, masse, faisceau, débitmètre.");
+        OBD.put("P0118","Température liquide signal trop haut : capteur débranché ou circuit ouvert.");
+        OBD.put("P0135","Chauffage sonde lambda amont banc 1 : fusible, relais, résistance de la sonde.");
+        OBD.put("P0141","Chauffage sonde lambda aval banc 1 : circuit de chauffage à mesurer.");
+        OBD.put("P0161","Chauffage sonde lambda aval banc 2 : circuit de chauffage à mesurer.");
+        OBD.put("P0200","Circuit d'injection général : alimentation injecteurs, faisceau, calculateur.");
+        OBD.put("P0305","Raté d'allumage cylindre 5 : bougie, bobine, injecteur, compression.");
+        OBD.put("P0306","Raté d'allumage cylindre 6 : bougie, bobine, injecteur, compression.");
+        OBD.put("P0341","Capteur arbre à cames hors plage : cible, entrefer, calage.");
+        OBD.put("P0400","Recirculation EGR anormale : vanne, conduits, commande.");
+        OBD.put("P0446","Évent EVAP : électrovanne de mise à l'air, conduites bouchées.");
+        OBD.put("P0507","Ralenti trop haut : prise d'air, papillon, régulation.");
+        OBD.put("P0606","Processeur calculateur : alimentations et masses d'abord, atelier ensuite.");
+        OBD.put("P0705","Capteur de position levier de boîte : réglage, connectique.");
+        OBD.put("P0740","Embrayage convertisseur : électrovanne, huile, faisceau.");
+        OBD.put("P0750","Électrovanne de changement de rapport A : circuit et huile de boîte.");
+        OBD.put("U0073","Bus de communication calculateurs coupé : alimentation, masses, court-circuit CAN.");
+        OBD.put("C0110","Pompe ABS : alimentation, relais, module (constructeur selon modèle).");
     }
     public static int obdCount() { return OBD.size(); }
 
@@ -296,6 +380,57 @@ public final class Logic {
             .append(" codes) : rechercher le code exact avec marque, modèle, année et motorisation.");
         sb.append("\nRappel : un code désigne un circuit/système à tester, pas automatiquement une pièce à remplacer. Relever tous les codes avant effacement.");
         return sb.toString();
+    }
+
+    /** Loi d'Ohm : retourne {U, I, R, P} en complétant la valeur manquante (NaN). */
+    public static double[] ohm(double u, double i, double r) {
+        if (Double.isNaN(u) && !Double.isNaN(i) && !Double.isNaN(r)) u = i * r;
+        if (Double.isNaN(i) && !Double.isNaN(u) && !Double.isNaN(r) && r != 0) i = u / r;
+        if (Double.isNaN(r) && !Double.isNaN(u) && !Double.isNaN(i) && i != 0) r = u / i;
+        double p = (!Double.isNaN(u) && !Double.isNaN(i)) ? u * i : Double.NaN;
+        return new double[]{u, i, r, p};
+    }
+    /** Consommation L/100 km. */
+    public static double fuelPer100(double litres, double km) {
+        return km > 0 ? litres * 100.0 / km : Double.NaN;
+    }
+    /** Couple de serrage approximatif N·m = force(N) × bras(m). */
+    public static double torqueNm(double forceN, double armM) { return forceN * armM; }
+    /** Diviseur de tension : sortie au milieu de R1 (haut) et R2 (bas). */
+    public static double divider(double vin, double r1, double r2) {
+        return (r1 + r2) != 0 ? vin * r2 / (r1 + r2) : Double.NaN;
+    }
+    /** Guide du jour déterministe (même guide toute la journée). */
+    public static String[] guideOfDay(long epochDay) {
+        int idx = (int) Math.floorMod(epochDay, GUIDES.length);
+        return GUIDES[idx];
+    }
+    /** Mots qui imposent d'arrêter et d'appeler un professionnel. */
+    public static boolean danger(String text) {
+        String t = norm(text);
+        for (String w : new String[]{"gonfle","odeur de gaz","fumee","etincelle","brulure","frein",
+                "airbag","haute tension","secteur","chaleur forte","fuite de carburant","direction dure"})
+            if (t.contains(w)) return true;
+        return false;
+    }
+    /** Statistiques coûts : {total, nombre, moyenne, max}. */
+    public static double[] costStats(String history) {
+        double total = 0, max = 0; int n = 0;
+        if (history != null) for (String line : history.split("\n")) {
+            int i = line.lastIndexOf("Coût :");
+            if (i < 0) continue;
+            String tail = line.substring(i + 6).replace("€", "").trim().replace(',', '.');
+            StringBuilder num = new StringBuilder();
+            for (char ch : tail.toCharArray()) {
+                if (Character.isDigit(ch) || ch == '.' || ch == '-') num.append(ch);
+                else if (num.length() > 0) break;
+            }
+            try {
+                if (num.length() > 0) { double v = Double.parseDouble(num.toString());
+                    total += v; n++; if (v > max) max = v; }
+            } catch (Exception ignored) {}
+        }
+        return new double[]{total, n, n > 0 ? total / n : 0, max};
     }
 
     /** Total des coûts d'interventions au format historique « … | Coût : X € ». */

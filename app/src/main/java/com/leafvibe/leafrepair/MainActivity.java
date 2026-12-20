@@ -18,7 +18,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 /**
- * LeafRepair 0.4.0 — atelier de réparation/dépannage.
+ * LeafRepair 0.5.0 — atelier de réparation/dépannage.
  * Données historiques conservées exactement : SharedPreferences "leafrepair",
  * clés devices/history/stock/maintenance/notes/selectedArea/export, lignes texte.
  * Nouvelles clés additives uniquement (favGuides, recentGuides, theme, accent, textScale, crash).
@@ -27,7 +27,8 @@ public class MainActivity extends Activity {
     SharedPreferences prefs;
     LinearLayout body;
     String page = "Accueil", guideArea = "Toutes", query = "";
-    boolean dark; int accent, textScale;
+    boolean dark, calm; int accent, textScale; int guideShown = 24;
+    final Handler mainHandler = new Handler(Looper.getMainLooper());
     static final int[] ACCENTS = {0xff22c55e, 0xff0ea5e9, 0xfff59e0b, 0xffef4444, 0xff8b5cf6, 0xffec4899};
     static final String[] ACCENT_NAMES = {"Vert Leaf","Bleu ciel","Orange atelier","Rouge","Violet","Rose"};
 
@@ -42,7 +43,7 @@ public class MainActivity extends Activity {
         installCrashJournal();
         dark = prefs.getBoolean("dark", false);
         accent = prefs.getInt("accent", ACCENTS[0]);
-        textScale = prefs.getInt("textScale", 0);
+        textScale = prefs.getInt("textScale", 0); calm = prefs.getBoolean("calm", false);
         String lastCrash = prefs.getString("crash", "");
         render();
         if (!lastCrash.isEmpty() && !prefs.getBoolean("crashSeen", false)) {
@@ -163,6 +164,8 @@ public class MainActivity extends Activity {
                 case "Outils": tools(); break;
                 case "Tests appareil": deviceTests(); break;
                 case "Codes défaut": codeLookup(); break;
+                case "Calculateurs": calculators(); break;
+                case "Checklists": checklists(); break;
                 default: home();
             }
         } catch (Exception e) {
@@ -182,9 +185,16 @@ public class MainActivity extends Activity {
     void home() {
         searchField("🔎 Chercher un guide, un symptôme, un appareil…", query, q -> { query = q; });
         button("Chercher dans les " + Logic.GUIDES.length + " guides", () -> open("Guides"));
-        LinearLayout row = new LinearLayout(this);
-        body.addView(row);
         section("TOUT, DÈS L'ENTRÉE");
+        double[] cs = Logic.costStats(get("history"));
+        card("📊 Mon atelier en un coup d'œil", count("devices") + " appareil(s) • " + count("history")
+            + " intervention(s) • " + count("stock") + " pièce(s)/outil(s) • " + count("maintenance")
+            + " rappel(s)\nCoûts notés : " + String.format(Locale.FRANCE, "%.2f €", cs[0])
+            + (cs[1] > 0 ? " (" + (int) cs[1] + " fois, moyenne " + String.format(Locale.FRANCE, "%.2f €", cs[2])
+                + ", max " + String.format(Locale.FRANCE, "%.2f €", cs[3]) + ")" : ""), null, null);
+        String[] gd = Logic.guideOfDay(System.currentTimeMillis() / 86400000L);
+        card("🌿 Guide du jour : " + gd[1], gd[0] + " • " + gd[2] + " • " + gd[3] + "\n" + gd[5],
+            "Ouvrir le guide du jour", () -> showGuide(gd));
         card("📖 Guides de réparation", Logic.GUIDES.length + " guides catégorisés, étapes + sécurité. Favoris : "
             + count("favGuides") + " • Récents : " + count("recentGuides"), "Ouvrir les guides", () -> open("Guides"));
         card("🎲 Guide au hasard", "Découvrir un guide de réparation au hasard.", "Tirer un guide", () -> {
@@ -198,14 +208,12 @@ public class MainActivity extends Activity {
         card("🧰 Pièces & outillage", count("stock") + " référence(s) en inventaire.", "Ouvrir", () -> open("Inventaire"));
         card("🗓 Planning d'entretien", count("maintenance") + " rappel(s) enregistré(s).", "Planifier", () -> open("Entretien"));
         card("📚 Bibliothèque technique", "Liens officiels, fiches sécurité et " + count("notes") + " note(s) personnelle(s).", "Explorer", () -> open("Bibliothèque"));
+        card("🧮 Calculateurs atelier", "Loi d'Ohm, puissance, diviseur de tension, consommation, couple de serrage.", "Calculer", () -> open("Calculateurs"));
+        card("✅ Checklists prêtes", "Avant long trajet, sécurité maison, rentrée d'hiver, avant de démonter… à cocher et enregistrer.", "Ouvrir", () -> open("Checklists"));
         section("DOMAINES DE RÉPARATION");
         String[] areas = new String[Logic.AREAS.length + 1]; areas[0] = "Toutes";
         System.arraycopy(Logic.AREAS, 0, areas, 1, Logic.AREAS.length);
         chips(areas, guideArea, a -> { guideArea = a; open("Guides"); });
-        for (String a : Logic.AREAS) {
-            int n = 0; for (String[] g : Logic.GUIDES) if (g[0].equals(a)) n++;
-            card("🔧 " + a, areaDesc(a) + " (" + n + " guides)", "Voir les guides", () -> { guideArea = a; open("Guides"); });
-        }
         card("⚙ Sauvegarde, apparence & outils", "Export/import JSON, thème, journal de crash.", "Ouvrir", () -> open("Outils"));
     }
     String areaDesc(String a) {
@@ -223,7 +231,9 @@ public class MainActivity extends Activity {
 
     // ---------- guides ----------
     void guides() {
-        searchField("🔎 Symptôme, appareil, mot-clé…", query, q -> { query = q; refreshGuides(); });
+        searchField("🔎 Symptôme, appareil, mot-clé…", query, q -> { query = q; guideShown = calm ? 12 : 24;
+            mainHandler.removeCallbacksAndMessages(null);
+            mainHandler.postDelayed(this::refreshGuides, 250); });
         String[] areas = new String[Logic.AREAS.length + 2]; areas[0] = "Toutes"; areas[1] = "★ Favoris";
         System.arraycopy(Logic.AREAS, 0, areas, 2, Logic.AREAS.length);
         chips(areas, guideArea, a -> { guideArea = a; render(); });
@@ -242,8 +252,11 @@ public class MainActivity extends Activity {
         } else list = Logic.searchGuides(query, guideArea);
         section(list.size() + " GUIDE(S)" + (guideArea.equals("Toutes") ? "" : " — " + guideArea.toUpperCase(Locale.FRANCE)));
         if (list.isEmpty()) card("Aucun guide trouvé", "Essaie un autre mot : charge, batterie, fuite, voyant, bruit…", null, null);
-        for (String[] g : list)
+        int lim = Math.min(guideShown, list.size());
+        for (String[] g : list.subList(0, lim))
             card((isFav(g) ? "★ " : "") + g[1], g[0] + " • " + g[2] + " • " + g[3] + "\n" + g[5], "Ouvrir le guide", () -> showGuide(g));
+        if (list.size() > lim) card("Afficher plus de guides", (list.size() - lim) + " guide(s) restant(s) — liste paginée pour rester fluide.",
+            "Afficher la suite", () -> { guideShown += calm ? 12 : 24; refreshGuides(); });
         String recent = get("recentGuides");
         if (!recent.isEmpty() && query.isEmpty()) {
             section("RÉCEMMENT CONSULTÉS");
@@ -297,6 +310,10 @@ public class MainActivity extends Activity {
     }
     void showDiagnosis(String area, String device, String symptom, String code) {
         if (symptom.trim().isEmpty() && code.trim().isEmpty()) { toast("Ajoutez un symptôme ou un code."); return; }
+        if (Logic.danger(symptom + " " + code))
+            new AlertDialog.Builder(this).setTitle("⚠ Signal d'alerte détecté")
+                .setMessage("Ton symptôme contient un mot à risque (batterie gonflée, gaz, fumée, freinage, secteur…). Arrête l'appareil, sécurise la zone et appelle un professionnel si le doute persiste. La check-list reste consultable.")
+                .setPositiveButton("Compris", null).show();
         prefs.edit().putString("selectedArea", area).apply();
         List<String> steps = new ArrayList<>(Arrays.asList(
             "Reproduire le problème et noter les conditions d'apparition",
@@ -332,8 +349,11 @@ public class MainActivity extends Activity {
         String value = get(key);
         if (value.trim().isEmpty()) { card(empty, "Tes données restent stockées sur cet appareil.", null, null); return; }
         String[] lines = value.split("\n", -1);
+        int rendered = 0, cap = calm ? 30 : 60;
         for (int i = lines.length - 1; i >= 0; i--) {
             if (lines[i].trim().isEmpty()) continue;
+            if (++rendered > cap) { card("… et " + (lines.length - cap) + " ligne(s) plus ancienne(s)",
+                "Affichage borné aux " + cap + " plus récentes pour rester fluide. Rien n'est supprimé : exporte en JSON pour tout voir.", null, null); break; }
             final int idx = i; final String line = lines[i];
             card(line, label + " • Toucher pour modifier / supprimer", "Modifier", () -> {
                 EditText e = new EditText(this); e.setText(line); e.setSelection(e.length());
@@ -526,6 +546,66 @@ public class MainActivity extends Activity {
     void openUrl(String url) { try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
         catch (Exception e) { toast("Aucun navigateur disponible."); } }
 
+    // ---------- calculateurs ----------
+    double num(EditText e) { try { String s = e.getText().toString().trim().replace(',', '.');
+        return s.isEmpty() ? Double.NaN : Double.parseDouble(s); } catch (Exception x) { return Double.NaN; } }
+    String fmt(double v, String unit) { return Double.isNaN(v) ? "—" : String.format(Locale.FRANCE, "%.3g %s", v, unit); }
+    void calculators() {
+        section("LOI D'OHM — REMPLIR 2 VALEURS SUR 3");
+        EditText u = field("Tension U (volts)"), i = field("Intensité I (ampères)"), r = field("Résistance R (ohms)");
+        for (EditText e : new EditText[]{u, i, r})
+            e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        LinearLayout holder = column();
+        button("Calculer U / I / R / Puissance", () -> {
+            double[] v = Logic.ohm(num(u), num(i), num(r));
+            LinearLayout saved = body; body = holder; body.removeAllViews();
+            card("Résultat", "U = " + fmt(v[0], "V") + "\nI = " + fmt(v[1], "A") + "\nR = " + fmt(v[2], "Ω")
+                + "\nPuissance P = U×I = " + fmt(v[3], "W"), null, null);
+            body = saved;
+        });
+        body.addView(holder);
+        section("DIVISEUR DE TENSION");
+        EditText vin = field("Tension d'entrée (V)"), r1 = field("R1 haut (Ω)"), r2 = field("R2 bas (Ω)");
+        button("Calculer la tension de sortie", () ->
+            toast("Sortie = " + fmt(Logic.divider(num(vin), num(r1), num(r2)), "V")));
+        section("CONSOMMATION CARBURANT");
+        EditText litres = field("Litres ajoutés"), km = field("Kilomètres parcourus");
+        button("Calculer L/100 km", () -> toast(fmt(Logic.fuelPer100(num(litres), num(km)), "L/100 km")));
+        section("COUPLE DE SERRAGE (APPROXIMATIF)");
+        EditText force = field("Force appliquée (newtons, ~ kg × 9,81)"), arm = field("Longueur du bras (mètres)");
+        button("Calculer le couple", () -> toast(fmt(Logic.torqueNm(num(force), num(arm)), "N·m")
+            + " — toujours suivre le couple du constructeur pour roues/freins."));
+        card("Repères rapides", "USB : 5 V • Voiture : ~12,6 V au repos, ~14 V moteur tournant • Prise maison : 230 V (professionnel) • 1 ch ≈ 736 W.", null, null);
+    }
+
+    // ---------- checklists prêtes ----------
+    void checklists() {
+        String[][] lists = {
+            {"🚗 Avant un long trajet", "Pression des pneus à froid|Niveaux huile/refroidissement/lave-glace|Éclairage et essuie-glaces|Triangle + gilet + roue de secours ou kit|Papiers et assurance à bord"},
+            {"🏠 Sécurité maison (trimestriel)", "Test détecteurs de fumée|Disjoncteur différentiel testé (bouton T)|Vanne d'eau générale localisée et manœuvrable|Joints et siphons sans fuite|Extincteur/couverture anti-feu accessibles"},
+            {"❄ Rentrée d'hiver", "Purge des radiateurs|Chaudière entretenue|Joints de fenêtres vérifiés|Piles des thermostats/détecteurs|Gouttières dégagées"},
+            {"🔩 Avant de démonter un appareil", "Débranché / batterie retirée|Photos à chaque étape|Vis triées par étape|Modèle exact et notice retrouvés|Pièce de rechange compatible vérifiée"},
+            {"📱 Nouveau téléphone : mise en route", "Sauvegarde de l'ancien vérifiée|Comptes et double authentification transférés|Photos/documents copiés et ouverts|Ancien appareil effacé après contrôle|Coque + protection d'écran posées"},
+            {"🧰 Contrôle outillage (annuel)", "Câbles et fiches sans dommage|Outils tranchants affûtés et protégés|Batteries stockées au sec, charge partielle|Rouille traitée, voile d'huile|Inventaire LeafRepair à jour"},
+        };
+        section("CHECKLISTS À COCHER (" + lists.length + ")");
+        for (String[] l : lists) {
+            final String[] items = l[1].split("\\|");
+            card(l[0], items.length + " points à vérifier.", "Cocher", () -> {
+                LinearLayout box = column(); box.setPadding(dp(18), dp(8), dp(18), dp(8));
+                List<CheckBox> boxes = new ArrayList<>();
+                for (String s : items) { CheckBox cb = new CheckBox(this); cb.setText(s); cb.setTextColor(ink()); boxes.add(cb); box.addView(cb); }
+                ScrollView sv = new ScrollView(this); sv.addView(box);
+                new AlertDialog.Builder(this).setTitle(l[0]).setView(sv)
+                    .setPositiveButton("Enregistrer le suivi", (d, w) -> {
+                        int done = 0; for (CheckBox cb : boxes) if (cb.isChecked()) done++;
+                        saveLine("history", stamp() + " — Checklist " + l[0] + " : " + done + "/" + boxes.size());
+                        toast("Checklist notée dans le carnet ✓"); open("Interventions");
+                    }).setNegativeButton("Fermer", null).show();
+            });
+        }
+    }
+
     // ---------- bibliothèque / outils ----------
     void library() {
         card("Guides de réparation iFixit", "Procédures illustrées par type d'appareil.", "Consulter", () -> openUrl("https://www.ifixit.com/Guide/"));
@@ -563,11 +643,14 @@ public class MainActivity extends Activity {
                 textScale = n.equals("Texte normal") ? 0 : n.equals("Texte grand") ? 2 : 4;
                 prefs.edit().putInt("textScale", textScale).apply(); render();
             });
+        card("🌙 Mode calme " + (calm ? "activé" : "désactivé"),
+            "Listes plus courtes (12 guides, 30 lignes) pour un affichage léger et rapide.", "Basculer", () -> {
+                calm = !calm; prefs.edit().putBoolean("calm", calm).apply(); render(); });
         section("ACCÈS RAPIDES");
         card("Tests de mon téléphone", "Batterie, stockage, capteurs, tactile, écran, son, vibration.", "Ouvrir", () -> open("Tests appareil"));
         card("Codes défaut OBD-II", Logic.obdCount() + " codes + structure.", "Ouvrir", () -> open("Codes défaut"));
-        card("Inventaire", count("stock") + " référence(s).", "Ouvrir", () -> open("Inventaire"));
-        card("Entretien", count("maintenance") + " rappel(s).", "Ouvrir", () -> open("Entretien"));
+        card("Calculateurs atelier", "Ohm, puissance, diviseur, consommation, couple.", "Ouvrir", () -> open("Calculateurs"));
+        card("Checklists prêtes", "Trajet, maison, hiver, avant démontage.", "Ouvrir", () -> open("Checklists"));
         section("JOURNAL DE CRASH");
         String crash = get("crash");
         card(crash.isEmpty() ? "Aucun crash noté ✓" : "Dernier arrêt inattendu noté",
@@ -575,7 +658,7 @@ public class MainActivity extends Activity {
                 : firstLines(crash, 8), crash.isEmpty() ? null : "Partager le journal",
             () -> shareText("LeafRepair journal de crash\n" + crash));
         section("À PROPOS");
-        card("LeafRepair 0.4.0", "Atelier personnel hors ligne : " + Logic.GUIDES.length + " guides, " + Logic.obdCount()
+        card("LeafRepair 0.5.0", "Atelier personnel hors ligne : " + Logic.GUIDES.length + " guides, " + Logic.obdCount()
             + " codes OBD. Données locales uniquement, aucun compte, aucune publicité.", null, null);
         card("Limites honnêtes", "Pas de connexion OBD-II Bluetooth, pas de diagnostic certifié, pas de base exhaustive de notices. Les guides sont des pistes de vérification sûres, pas des réparations garanties.", null, null);
         ghostButton("Effacer toutes les données locales…", () -> new AlertDialog.Builder(this)
@@ -589,7 +672,7 @@ public class MainActivity extends Activity {
             JSONObject o = new JSONObject();
             for (String k : new String[]{"devices","history","stock","maintenance","notes","favGuides","recentGuides","selectedArea"})
                 o.put(k, get(k));
-            o.put("app", "LeafRepair"); o.put("version", "0.4.0"); o.put("exportedAt", stamp());
+            o.put("app", "LeafRepair"); o.put("version", "0.5.0"); o.put("exportedAt", stamp());
             prefs.edit().putString("export", o.toString(2)).apply();
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE);
             i.setType("application/json"); i.putExtra(Intent.EXTRA_TITLE, "LeafRepair-backup.json");
@@ -608,7 +691,7 @@ public class MainActivity extends Activity {
                 out.write(get("export").getBytes("UTF-8")); toast("Sauvegarde exportée ✓");
             } catch (Exception e) { toast("Échec de l'export."); }
         } else if (request == 78) {
-            try {
+            new Thread(() -> { try {
                 StringBuilder sb = new StringBuilder();
                 try (BufferedReader r = new BufferedReader(new InputStreamReader(getContentResolver().openInputStream(data.getData()), "UTF-8"))) {
                     String l; while ((l = r.readLine()) != null) sb.append(l).append("\n");
@@ -621,8 +704,10 @@ public class MainActivity extends Activity {
                     for (String line : o.optString(k).split("\n"))
                         if (!line.trim().isEmpty() && !existing.contains(line)) { saveLine(k, line); existing.add(line); added++; }
                 }
-                toast(added + " ligne(s) importée(s), rien effacé ✓"); render();
-            } catch (Exception e) { toast("Import impossible : fichier non reconnu."); }
+                final int a = added;
+                mainHandler.post(() -> { toast(a + " ligne(s) importée(s), rien effacé ✓"); render(); });
+            } catch (Exception e) { mainHandler.post(() -> toast("Import impossible : fichier non reconnu.")); }
+            }).start();
         }
     }
 }
